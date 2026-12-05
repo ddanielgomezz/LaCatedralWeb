@@ -1,9 +1,9 @@
 const cachePrefix = `la-catedral-shell:${self.registration.scope}:`;
-const cacheName = `${cachePrefix}v1`;
+const cacheName = `${cachePrefix}v3`;
 const shell = ['./', './index.html', './styles.css', './app.js',
   './icon-192.png', './icon-512.png', './logo-lacatedral.jpg', './app.webmanifest',
   './barlow-condensed-bold.ttf',
-  './barlow-semi-condensed-semibold.ttf', './agenda-finde.jpg', './agenda-juntada.jpg'];
+  './barlow-semi-condensed-semibold.ttf', './agenda-finde.jpg', './agenda-juntada.jpg', './fondo-poster.jpg?v=2'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(cacheName).then((cache) => cache.addAll(shell)));

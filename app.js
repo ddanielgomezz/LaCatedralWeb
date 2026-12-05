@@ -3,7 +3,6 @@ const play = document.querySelector('.play');
 const status = document.querySelector('#radio-status');
 const volume = document.querySelector('#radio-volume');
 const wave = document.querySelector('.radio-wave');
-const install = document.querySelector('#install');
 
 function updatePlayer(playing, message) {
   play.setAttribute('aria-pressed', String(playing));
@@ -38,23 +37,76 @@ volume.addEventListener('input', () => {
   audio.volume = volume.valueAsNumber / 100;
 });
 
+const installOffer = document.querySelector('.install-offer');
+const installAction = installOffer.querySelector('.install-action');
+const installHint = installOffer.querySelector('.install-hint');
+const standalone = window.matchMedia('(display-mode: standalone)');
+const installDismissedKey = `la-catedral-install-dismissed:${new URL('.', location.href).pathname}`;
+const appleMobile = /iPhone|iPad|iPod/.test(navigator.userAgent)
+  || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const safariMac = /Macintosh/.test(navigator.userAgent) && /Version\/[\d.]+.*Safari\//.test(navigator.userAgent);
+const safariInstallHint = appleMobile
+  ? 'En Safari, tocá Compartir y elegí Agregar a pantalla de inicio. Si aparece Abrir como app web, activalo y tocá Agregar.'
+  : safariMac ? 'En Safari, abrí Compartir y elegí Agregar al Dock.' : '';
+
+let installDismissed = false;
 let installPrompt;
+let justInstalled = false;
+try {
+  installDismissed = localStorage.getItem(installDismissedKey) === 'true';
+} catch {
+  // The offer still works if storage is unavailable.
+}
+
+function updateInstallOffer() {
+  const installed = justInstalled || standalone.matches || navigator.standalone === true;
+  installOffer.hidden = !window.isSecureContext || installed || installDismissed || !(installPrompt || safariInstallHint);
+  installAction.textContent = installPrompt ? 'Instalar' : 'Cómo instalar';
+  if (!installPrompt) {
+    installAction.setAttribute('aria-controls', installHint.id);
+    installAction.setAttribute('aria-expanded', String(!installHint.hidden));
+  }
+}
+
 window.addEventListener('beforeinstallprompt', (event) => {
   event.preventDefault();
   installPrompt = event;
-  install.hidden = false;
+  installAction.removeAttribute('aria-controls');
+  installAction.removeAttribute('aria-expanded');
+  installHint.hidden = true;
+  updateInstallOffer();
 });
-install.addEventListener('click', async () => {
+installAction.addEventListener('click', async () => {
+  if (!installPrompt) {
+    installHint.textContent = safariInstallHint;
+    installHint.hidden = !installHint.hidden;
+    installAction.setAttribute('aria-expanded', String(!installHint.hidden));
+    return;
+  }
   const prompt = installPrompt;
-  if (!prompt) return;
   installPrompt = undefined;
-  install.hidden = true;
-  await prompt.prompt();
+  try {
+    await prompt.prompt();
+  } finally {
+    updateInstallOffer();
+  }
+});
+installOffer.querySelector('.install-dismiss').addEventListener('click', () => {
+  installDismissed = true;
+  try {
+    localStorage.setItem(installDismissedKey, 'true');
+  } catch {
+    // Keep it hidden for this visit even without storage.
+  }
+  updateInstallOffer();
 });
 window.addEventListener('appinstalled', () => {
+  justInstalled = true;
   installPrompt = undefined;
-  install.hidden = true;
+  updateInstallOffer();
 });
+standalone.addEventListener('change', updateInstallOffer);
+updateInstallOffer();
 
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('./sw.js').catch(console.error);
@@ -71,10 +123,21 @@ if (backgroundMode === 'pagina') {
   document.querySelector('.background-options a[href="?fondo=pagina"]').setAttribute('aria-current', 'true');
 }
 
+function startBackgroundVideo() {
+  if (reducedMotion.matches) return;
+  backgroundVideo.muted = true;
+  backgroundVideo.play().catch((error) => {
+    if (error.name === 'NotAllowedError') {
+      window.addEventListener('click', startBackgroundVideo, { once: true });
+    }
+  });
+}
+
 reducedMotion.addEventListener('change', (event) => {
   if (event.matches) backgroundVideo.pause();
+  else startBackgroundVideo();
 });
-if (!reducedMotion.matches) backgroundVideo.play().catch(() => {});
+startBackgroundVideo();
 
 for (const shelf of document.querySelectorAll('.video-shelf')) {
   const track = shelf.querySelector('.video-track');

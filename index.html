@@ -7,6 +7,7 @@
   <meta name="description" content="Conocé La Catedral, escuchá nuestra radio y encontrá los próximos encuentros de la comunidad.">
   <title>La Catedral · Iglesia y radio</title>
   <link rel="icon" href="logo-lacatedral.jpg" type="image/jpeg" sizes="150x150">
+  <link rel="apple-touch-icon" href="icon-192.png">
   <link rel="manifest" href="app.webmanifest">
   <link rel="preload" href="barlow-condensed-bold.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="stylesheet" href="styles.css">
@@ -23,7 +24,7 @@
   <main id="inicio">
     <section class="hero-stage" aria-labelledby="bienvenida">
       <div class="video-backdrop" aria-hidden="true">
-        <video class="background-video" src="fondo-lacatedral.mp4" muted loop playsinline preload="none"></video>
+        <video class="background-video" src="fondo-lacatedral.mp4?v=2" poster="fondo-poster.jpg?v=2" muted loop playsinline preload="none"></video>
       </div>
       <div class="hero shell">
       <div class="hero-copy">
@@ -180,7 +181,6 @@
   <footer>
     <div class="shell footer-inner">
       <span>La Catedral · Demo</span>
-      <button type="button" id="install" hidden>Instalar la app</button>
       <div class="background-options" role="group" aria-label="Pruebas del fondo">
         <span>Video de fondo</span>
         <a href="?fondo=portada" aria-current="true">Solo portada</a>
@@ -189,6 +189,12 @@
       <a href="#inicio">Volver arriba ↑</a>
     </div>
   </footer>
+  <aside class="install-offer" aria-label="Instalar La Catedral" hidden>
+    <p><strong>La Catedral como app</strong></p>
+    <button type="button" class="install-action">Instalar</button>
+    <button type="button" class="install-dismiss" aria-label="Cerrar aviso de instalación">×</button>
+    <p class="install-hint" id="install-hint" hidden></p>
+  </aside>
   <aside class="player-bar" id="radio" aria-label="Reproductor de La Catedral Radio" tabindex="-1">
     <div class="shell player-inner">
       <button type="button" class="play" aria-label="Escuchar la radio en vivo" aria-pressed="false"></button>
